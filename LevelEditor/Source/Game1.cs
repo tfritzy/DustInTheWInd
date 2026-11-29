@@ -9,9 +9,8 @@ namespace LevelEditor;
 
 public class Game1 : Core
 {
-    private Texture2D _texture;
     private Sandbox _sandbox;
-    private Color[] _pixelBuffer;
+    private ChunkTexture[,] _chunks;
 
     public Game1() : base("Dust in the Wind - Level Editor", 1920, 1080, false)
     {
@@ -24,14 +23,21 @@ public class Game1 : Core
         int w = 1920 / 4;
         int h = 1080 / 4;
         _sandbox = new(w, h);
-        _pixelBuffer = new Color[_sandbox.Pixels.Length];
-        _texture = new Texture2D(GraphicsDevice, _sandbox.Pixels.Width, _sandbox.Pixels.Height);
+        _chunks = new ChunkTexture[_sandbox.Chunks.GetLength(0), _sandbox.Chunks.GetLength(1)];
 
         for (int x = 0; x < _sandbox.Width / 2; x += 2)
         {
             for (int y = 0; y < _sandbox.Height; y += 2)
             {
-                _sandbox.Pixels.SetPixel(x, y, new Random().Next(0, 2) == 0 ? Mat.Water : Mat.Sand);
+                _sandbox.SetPixelMat(x, y, new Random().Next(0, 2) == 0 ? Mat.Water : Mat.Sand);
+            }
+        }
+
+        for (int x = 0; x < _sandbox.Chunks.GetLength(0); x++)
+        {
+            for (int y = 0; y < _sandbox.Chunks.GetLength(1); y++)
+            {
+                _chunks[x, y] = new ChunkTexture(_sandbox.Chunks[x, y], GraphicsDevice);
             }
         }
 
@@ -62,31 +68,17 @@ public class Game1 : Core
     {
         GraphicsDevice.Clear(new Color(46, 46, 67, 1));
 
-        var pixels = _sandbox.Pixels.Data;
-        var w = pixels.GetLength(0);
-        var h = pixels.GetLength(1);
-        for (int x = 0; x < w; x++)
-        {
-            for (int y = 0; y < h; y++)
-            {
-                var mat = (int)Msk.GetMat(pixels[x, y]);
-                _pixelBuffer[(h - y - 1) * w + x] = new Color(MatProps.Colors[mat]);
-            }
-        }
-        _texture.SetData(_pixelBuffer);
 
         SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
-        SpriteBatch.Draw(
-            _texture,           // texture
-            new Vector2(0, 0),  // position
-            null,               // sourceRectangle
-            Color.White,        // color
-            0.0f,               // rotation
-            Vector2.Zero,       // origin
-            4.0f,               // scale
-            SpriteEffects.None, // effects
-            0.0f                // layerDepth
-        );
+
+        for (int x = 0; x < _chunks.GetLength(0); x++)
+        {
+            for (int y = 0; y < _chunks.GetLength(1); y++)
+            {
+                _chunks[x, y].Draw(SpriteBatch);
+            }
+        }
+
         SpriteBatch.End();
 
         base.Draw(gameTime);
@@ -98,7 +90,7 @@ public class Game1 : Core
 
         if (Input.Mouse.IsButtonDown(MouseButton.Left))
         {
-            _sandbox.Pixels.SetPixel(mouse.Position.X / 4, (1080 - 1 - mouse.Position.Y) / 4, Mat.Sand);
+            _sandbox.SetPixelMat(mouse.Position.X / 4, (1080 - 1 - mouse.Position.Y) / 4, Mat.Sand);
         }
     }
 }

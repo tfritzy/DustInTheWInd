@@ -1,10 +1,12 @@
 public class Chunk(int x, int y, int w, int h)
 {
-    public int X = x;
-    public int Y = y;
-    public int WorldX = x * w;
-    public int WorldY = y * h;
-    public int Width = w;
-    public int Height = h;
+    public readonly int X = x;
+    public readonly int Y = y;
+    public readonly int WorldX = x * w;
+    public readonly int WorldY = y * h;
+    public readonly int Width = w;
+    public readonly int Height = h;
+    public readonly int Length = w * h;
+    public bool Dirty = true;
     public Pixels Pixels = new(w, h);
 }

@@ -7,6 +7,7 @@ public class Sandbox
     public List<Rigidbody> Rigidbodies;
     public int Width { get; private set; }
     public int Height { get; private set; }
+    public int Length => Width * Height;
 
     public Sandbox(int width, int height, int chunkSize = 64)
     {

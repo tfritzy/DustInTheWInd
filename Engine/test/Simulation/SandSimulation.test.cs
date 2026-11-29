@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Principal;
 
 namespace test;
 
@@ -66,26 +67,59 @@ public sealed class SandSimulationTests
     }
 
     [TestMethod]
+    public void SandSimulation_MarksChunksDirty()
+    {
+        Sandbox box = new(4, 4, 2);
+        box.SetPixelMat(0, 3, Mat.Sand);
+        box.SetPixelMat(3, 3, Mat.Sand);
+        for (int x = 0; x < box.Chunks.GetLength(0); x++)
+        {
+            for (int y = 0; y < box.Chunks.GetLength(1); y++)
+            {
+                box.Chunks[x, y].Dirty = false;
+            }
+        }
+
+        SandSimulation.Step(box);
+        Assert.AreEqual(false, box.Chunks[0, 0].Dirty);
+        Assert.AreEqual(false, box.Chunks[1, 0].Dirty);
+        Assert.AreEqual(true, box.Chunks[0, 1].Dirty);
+        Assert.AreEqual(true, box.Chunks[1, 1].Dirty);
+
+        SandSimulation.Step(box);
+        Assert.AreEqual(false, box.Chunks[0, 0].Dirty);
+        Assert.AreEqual(false, box.Chunks[1, 0].Dirty);
+        Assert.AreEqual(true, box.Chunks[0, 1].Dirty);
+        Assert.AreEqual(true, box.Chunks[1, 1].Dirty);
+
+        SandSimulation.Step(box);
+        Assert.AreEqual(true, box.Chunks[0, 0].Dirty);
+        Assert.AreEqual(true, box.Chunks[1, 0].Dirty);
+        Assert.AreEqual(true, box.Chunks[0, 1].Dirty);
+        Assert.AreEqual(true, box.Chunks[1, 1].Dirty);
+    }
+
+    [TestMethod]
     public void SandSimulation_FPSMeasuer()
     {
-        // Sandbox box = new(1920 / 4, 1080 / 4);
-        // for (int x = 0; x < 1920 / 4; x++)
-        // {
-        //     for (int y = 0; y < 1080 / 4; y++)
-        //     {
-        //         box.SetPixelMat(x, y, Mat.Sand);
-        //     }
-        // }
+        Sandbox box = new(1920 / 4, 1080 / 4);
+        for (int x = 0; x < 1920 / 4; x++)
+        {
+            for (int y = 0; y < 1080 / 4; y++)
+            {
+                box.SetPixelMat(x, y, Mat.Sand);
+            }
+        }
 
-        // Stopwatch watch = new();
-        // watch.Start();
-        // for (int i = 0; i < 1000; i++)
-        // {
-        //     SandSimulation.Step(box);
-        // }
-        // watch.Stop();
+        Stopwatch watch = new();
+        watch.Start();
+        for (int i = 0; i < 1000; i++)
+        {
+            SandSimulation.Step(box);
+        }
+        watch.Stop();
 
-        // Console.WriteLine($"Simulation processed at {1000f / watch.Elapsed.Seconds} FPS");
-        // Assert.Fail();
+        Console.WriteLine($"Simulation processed at {1000f / watch.Elapsed.Seconds} FPS");
+        Assert.Fail();
     }
 }
