@@ -17,6 +17,35 @@ public static class Physics
                 {
                     vertices.Add(new Vector2(x, y));
                 }
+                else if (x == pixels.Width - 1 && MatProps.IsSolid[(int)m1])
+                {
+                    vertices.Add(new Vector2(x, y));
+                }
+                else if (x == 0 && MatProps.IsSolid[(int)m0])
+                {
+                    vertices.Add(new Vector2(x, y));
+                }
+            }
+        }
+
+        for (int x = 0; x < pixels.Width; x++)
+        {
+            for (int y = 1; y < pixels.Height; y++)
+            {
+                var m0 = Msk.GetMat(pixels.Data[x, y - 1]);
+                var m1 = Msk.GetMat(pixels.Data[x, y]);
+                if ((m0 == Mat.Air || m1 == Mat.Air) && m0 != m1)
+                {
+                    vertices.Add(new Vector2(x, y));
+                }
+                else if (y == pixels.Height - 1 && MatProps.IsSolid[(int)m1])
+                {
+                    vertices.Add(new Vector2(x, y));
+                }
+                else if (y == 0 && MatProps.IsSolid[(int)m0])
+                {
+                    vertices.Add(new Vector2(x, y));
+                }
             }
         }
 

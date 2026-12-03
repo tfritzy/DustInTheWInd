@@ -4,10 +4,10 @@ public static class MatProps
 {
     public static readonly Dictionary<Mat, MatPropVals> Props = new()
     {
-        {Mat.Air, new MatPropVals(name:"Air", density:0, color: FromHexString("#00000000"))},
-        {Mat.Water, new MatPropVals(name:"Water", density:.5f, color: FromHexString("#5a78b2"))},
-        {Mat.Sand, new MatPropVals(name:"Sand", density:1f, color: FromHexString("#f5c47c"))},
-        {Mat.Stone, new MatPropVals(name:"Stone", density:1f, color: FromHexString("#4a4b5b"))},
+        {Mat.Air, new MatPropVals(name:"Air", density:0, color: FromHexString("#00000000"), isSolid: false)},
+        {Mat.Water, new MatPropVals(name:"Water", density:.5f, color: FromHexString("#5a78b2"), isSolid: false)},
+        {Mat.Sand, new MatPropVals(name:"Sand", density:1f, color: FromHexString("#f5c47c"), isSolid: true)},
+        {Mat.Stone, new MatPropVals(name:"Stone", density:1f, color: FromHexString("#4a4b5b"), isSolid: true)},
     };
 
     private static uint FromHexString(string hex)
@@ -23,4 +23,5 @@ public static class MatProps
 
     public static float[] Densities = [.. Props.ToArray().OrderBy(p => p.Key).Select(p => p.Value.Density)];
     public static uint[] Colors = [.. Props.ToArray().OrderBy(p => p.Key).Select(p => p.Value.Color)];
+    public static bool[] IsSolid = [.. Props.ToArray().OrderBy(p => p.Key).Select(p => p.Value.IsSolid)];
 }

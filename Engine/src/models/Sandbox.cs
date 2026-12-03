@@ -1,4 +1,5 @@
-using System.Text;
+using nkast.Aether.Physics2D.Common;
+using nkast.Aether.Physics2D.Dynamics;
 
 public class Sandbox
 {
@@ -8,6 +9,7 @@ public class Sandbox
     public int Width { get; private set; }
     public int Height { get; private set; }
     public int Length => Width * Height;
+    public World PhysicsWorld;
 
     public Sandbox(int width, int height, int chunkSize = 64)
     {
@@ -15,6 +17,8 @@ public class Sandbox
         Width = width;
         Height = height;
         ChunkSize = chunkSize;
+        PhysicsWorld = new();
+        InitPhysicsWorld();
 
         int cWidth = width / chunkSize + (width % chunkSize > 0 ? 1 : 0);
         int cHeight = height / chunkSize + (height % chunkSize > 0 ? 1 : 0);
@@ -53,5 +57,16 @@ public class Sandbox
     public Mat GetPixelMat(int x, int y)
     {
         return Msk.GetMat(GetPixel(x, y));
+    }
+
+    private void InitPhysicsWorld()
+    {
+        var bottomCollider = new Body
+        {
+            BodyType = BodyType.Static,
+            Position = new Vector2(Width / 2f, -5f)
+        };
+        bottomCollider.CreateRectangle(Width, 10, 1f, Vector2.Zero);
+        PhysicsWorld.Add(bottomCollider);
     }
 }
