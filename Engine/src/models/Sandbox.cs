@@ -68,5 +68,30 @@ public class Sandbox
         };
         bottomCollider.CreateRectangle(Width, 10, 1f, Vector2.Zero);
         PhysicsWorld.Add(bottomCollider);
+
+        var topCollider = new Body
+        {
+            BodyType = BodyType.Static,
+            Position = new Vector2(Width / 2f, Height + 5f)
+        };
+        topCollider.CreateRectangle(Width, 10, 1f, Vector2.Zero);
+        PhysicsWorld.Add(topCollider);
+
+        var leftCollider = new Body
+        {
+            BodyType = BodyType.Static,
+            Position = new Vector2(-5f, Height / 2)
+        };
+        leftCollider.CreateRectangle(10f, Height, 1f, Vector2.Zero);
+        PhysicsWorld.Add(leftCollider);
+
+        var rightCollider = new Body
+        {
+            BodyType = BodyType.Static,
+            Position = new Vector2(Width + 5f, Height / 2)
+        };
+        rightCollider.CreateRectangle(10f, Height, 1f, Vector2.Zero);
+        PhysicsWorld.Add(rightCollider);
+
     }
 }
