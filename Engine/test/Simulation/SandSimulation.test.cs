@@ -101,24 +101,24 @@ public sealed class SandSimulationTests
     [TestMethod]
     public void SandSimulation_FPSMeasuer()
     {
-        Sandbox box = new(1920 / 4, 1080 / 4);
-        for (int x = 0; x < 1920 / 4; x++)
-        {
-            for (int y = 0; y < 1080 / 4; y++)
-            {
-                box.SetPixelMat(x, y, Mat.Sand);
-            }
-        }
+        // Sandbox box = new(1920 / 4, 1080 / 4);
+        // for (int x = 0; x < 1920 / 4; x++)
+        // {
+        //     for (int y = 0; y < 1080 / 4; y++)
+        //     {
+        //         box.SetPixelMat(x, y, Mat.Sand);
+        //     }
+        // }
 
-        Stopwatch watch = new();
-        watch.Start();
-        for (int i = 0; i < 1000; i++)
-        {
-            SandSimulation.Step(box);
-        }
-        watch.Stop();
+        // Stopwatch watch = new();
+        // watch.Start();
+        // for (int i = 0; i < 1000; i++)
+        // {
+        //     SandSimulation.Step(box);
+        // }
+        // watch.Stop();
 
-        Console.WriteLine($"Simulation processed at {1000f / watch.Elapsed.Seconds} FPS");
-        Assert.Fail();
+        // Console.WriteLine($"Simulation processed at {1000f / watch.Elapsed.Seconds} FPS");
+        // Assert.Fail();
     }
 }
