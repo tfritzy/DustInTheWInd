@@ -16,7 +16,6 @@ public class Rigidbody
     public Vector2 BottomRight => new(GridX + Pixels.Width / 2f, GridY - Pixels.Height / 2f);
     public Vector2 TopLeft => new(GridX - Pixels.Width / 2f, GridY + Pixels.Height / 2f);
     public Vector2 TopRight => new(GridX + Pixels.Width / 2f, GridY + Pixels.Height / 2f);
-    public Vector2[] Corners => [BottomLeft, TopLeft, TopRight, BottomRight];
 
     public Rigidbody(float x, float y, Pixels pixels, float rot = 0f)
     {

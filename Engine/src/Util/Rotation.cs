@@ -3,22 +3,51 @@ using nkast.Aether.Physics2D.Common;
 
 public static class Rotation
 {
-    public static void StampRigidbody(Sandbox sandbox, Rigidbody rb)
+    private static Vector2[] CornerBuffer = new Vector2[4];
+
+    public static void StampRigidbody(Sandbox sandbox, Rigidbody rb, bool shouldClear)
     {
         var minX = int.MaxValue;
         var minY = int.MaxValue;
         var maxX = int.MinValue;
         var maxY = int.MinValue;
 
-        var corners = rb.Corners;
-        for (int i = 0; i < corners.Length; i++)
+        CornerBuffer[0] = rb.TopLeft;
+        CornerBuffer[1] = rb.TopRight;
+        CornerBuffer[2] = rb.BottomRight;
+        CornerBuffer[3] = rb.BottomLeft;
+
+        for (int i = 0; i < CornerBuffer.Length; i++)
         {
-            var c = RotatePixel(corners[i], rb.Rot);
+            var c = RotatePixel(CornerBuffer[i], rb.Rot);
 
             if (c.X < minX) minX = (int)Math.Floor(c.X);
             if (c.X > maxX) maxX = (int)Math.Ceiling(c.X);
             if (c.Y < minY) minY = (int)Math.Floor(c.Y);
             if (c.Y > maxY) maxY = (int)Math.Ceiling(c.Y);
+        }
+
+        var rbPixels = rb.Pixels;
+        for (int x = minX; x < maxX; x++)
+        {
+            for (int y = minY; y < maxY; y++)
+            {
+                var originPixel = RotatePixel(new Vector2(x, y), -rb.Rot);
+                originPixel.X -= rb.GridX;
+                originPixel.Y -= rb.GridY;
+                var oX = (int)originPixel.X;
+                var oY = (int)originPixel.Y;
+
+                if (originPixel.X < 0 || originPixel.Y > 0)
+                    continue;
+                if (originPixel.X >= rbPixels.Width || originPixel.Y >= rbPixels.Height)
+                    continue;
+
+                if (!shouldClear)
+                    sandbox.SetPixel(x, y, rbPixels.Data[oX, oY]);
+                else if (sandbox.IsRigidbody(x, y))
+                    sandbox.SetPixel(x, y, rbPixels.Data[oX, oY]);
+            }
         }
     }
 

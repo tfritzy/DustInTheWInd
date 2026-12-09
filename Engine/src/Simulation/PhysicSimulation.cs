@@ -6,6 +6,19 @@ public static class PhysicSimulation
 {
     public static void Step(Sandbox sandbox, float deltaTime)
     {
+        UpdateChunkColliders(sandbox);
+        UpdateRigidbodyColliders(sandbox);
+
+        sandbox.PhysicsWorld.Step(deltaTime);
+
+        foreach (var rb in sandbox.Rigidbodies)
+        {
+            rb.SyncWithBody();
+        }
+    }
+
+    private static void UpdateChunkColliders(Sandbox sandbox)
+    {
         for (int x = 0; x < sandbox.Chunks.GetLength(0); x++)
         {
             for (int y = 0; y < sandbox.Chunks.GetLength(1); y++)
@@ -38,7 +51,10 @@ public static class PhysicSimulation
                 }
             }
         }
+    }
 
+    private static void UpdateRigidbodyColliders(Sandbox sandbox)
+    {
         foreach (var rb in sandbox.Rigidbodies)
         {
             if (rb.ColliderDirty)
@@ -70,11 +86,5 @@ public static class PhysicSimulation
             }
         }
 
-        sandbox.PhysicsWorld.Step(deltaTime);
-
-        foreach (var rb in sandbox.Rigidbodies)
-        {
-            rb.SyncWithBody();
-        }
     }
 }

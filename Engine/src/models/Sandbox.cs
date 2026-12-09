@@ -59,6 +59,11 @@ public class Sandbox
         return Msk.GetMat(GetPixel(x, y));
     }
 
+    public bool IsRigidbody(int x, int y)
+    {
+        return Msk.GetRigidbody(GetPixel(x, y));
+    }
+
     private void InitPhysicsWorld()
     {
         var bottomCollider = new Body
