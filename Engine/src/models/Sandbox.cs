@@ -1,3 +1,4 @@
+using System.Text;
 using nkast.Aether.Physics2D.Common;
 using nkast.Aether.Physics2D.Dynamics;
 
@@ -62,6 +63,22 @@ public class Sandbox
     public bool IsRigidbody(int x, int y)
     {
         return Msk.GetRigidbody(GetPixel(x, y));
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new();
+        for (int y = Height - 1; y >= 0; y--)
+        {
+            sb.Append('\n');
+            for (int x = 0; x < Width; x++)
+            {
+                sb.Append(GetPixel(x, y).ToString()[0]);
+                sb.Append(' ');
+            }
+        }
+
+        return sb.ToString();
     }
 
     private void InitPhysicsWorld()

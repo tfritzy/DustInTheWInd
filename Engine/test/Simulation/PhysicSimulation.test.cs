@@ -84,4 +84,55 @@ public sealed class PhysicSimulationTests
         Assert.AreEqual(4.95f, rb.X, .05f);
         Assert.AreEqual(2, rb.Y, .05f);
     }
+
+    [TestMethod]
+    public void PhysicSimulation_RigidbodyStamps()
+    {
+        Sandbox box = new(2, 4);
+
+        var rb = new Rigidbody(1, 3, Shapes.StoneBlock(2, 2));
+        box.Rigidbodies.Add(rb);
+
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(0, 3), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(0, 2), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(1, 3), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(1, 2), box.ToString());
+
+        PhysicSimulation.Step(box, 0f);
+
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(0, 3), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(0, 2), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(1, 3), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(1, 2), box.ToString());
+
+        for (int i = 0; i < 30; i++)
+            PhysicSimulation.Step(box, 1 / 30f);
+
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(0, 0), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(0, 1), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(1, 0), box.ToString());
+        Assert.AreEqual(Mat.Stone, box.GetPixelMat(1, 1), box.ToString());
+
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(0, 3), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(0, 2), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(1, 3), box.ToString());
+        Assert.AreEqual(Mat.Air, box.GetPixelMat(1, 2), box.ToString());
+    }
+
+    public void PhysicSimulation_RbSetsProcessedProperly()
+    {
+        Sandbox box = new(2, 4);
+
+        var rb = new Rigidbody(1, 3, Shapes.StoneBlock(2, 2));
+        box.Rigidbodies.Add(rb);
+
+        for (int i = 0; i < 100; i++)
+        {
+            SandSimulation.Step(box);
+            PhysicSimulation.Step(box, 1 / 30f);
+            Processed.AssertConsistentProcessed(box);
+        }
+
+        Assert.Fail("This shouldn't be passing"):
+    }
 }

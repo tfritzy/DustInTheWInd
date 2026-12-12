@@ -9,11 +9,17 @@ public static class PhysicSimulation
         UpdateChunkColliders(sandbox);
         UpdateRigidbodyColliders(sandbox);
 
+        foreach (var rb in sandbox.Rigidbodies)
+        {
+            Rotation.StampRigidbody(sandbox, rb, true);
+        }
+
         sandbox.PhysicsWorld.Step(deltaTime);
 
         foreach (var rb in sandbox.Rigidbodies)
         {
             rb.SyncWithBody();
+            Rotation.StampRigidbody(sandbox, rb, false);
         }
     }
 

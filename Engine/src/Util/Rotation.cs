@@ -5,7 +5,7 @@ public static class Rotation
 {
     private static Vector2[] CornerBuffer = new Vector2[4];
 
-    public static void StampRigidbody(Sandbox sandbox, Rigidbody rb, bool shouldClear)
+    public static void StampRigidbody(Sandbox sandbox, Rigidbody rb, bool shouldRemove)
     {
         var minX = int.MaxValue;
         var minY = int.MaxValue;
@@ -28,25 +28,27 @@ public static class Rotation
         }
 
         var rbPixels = rb.Pixels;
+        var targetProcessed = Msk.GetProcessed(sandbox.GetPixel(0, 0));
         for (int x = minX; x < maxX; x++)
         {
             for (int y = minY; y < maxY; y++)
             {
                 var originPixel = RotatePixel(new Vector2(x, y), -rb.Rot);
-                originPixel.X -= rb.GridX;
-                originPixel.Y -= rb.GridY;
+                var bl = rb.BottomLeft;
+                originPixel.X -= bl.X;
+                originPixel.Y -= bl.Y;
                 var oX = (int)originPixel.X;
                 var oY = (int)originPixel.Y;
 
-                if (originPixel.X < 0 || originPixel.Y > 0)
+                if (originPixel.X < 0 || originPixel.Y < 0)
                     continue;
                 if (originPixel.X >= rbPixels.Width || originPixel.Y >= rbPixels.Height)
                     continue;
 
-                if (!shouldClear)
-                    sandbox.SetPixel(x, y, rbPixels.Data[oX, oY]);
+                if (!shouldRemove)
+                    sandbox.SetPixel(x, y, Msk.SetRigidbody(rbPixels.Data[oX, oY], true));
                 else if (sandbox.IsRigidbody(x, y))
-                    sandbox.SetPixel(x, y, rbPixels.Data[oX, oY]);
+                    sandbox.SetPixel(x, y, 0);
             }
         }
     }
